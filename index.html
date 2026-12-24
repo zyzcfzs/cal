@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="description" content="岁序万年历，可查询公历、农历、节气、节日和每日黄历，浏览十二时辰，在本机记录每日便笺。">
+  <title>岁序万年历</title>
+  <link rel="icon" href="./assets/seal.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/brush.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    try {
+      if (JSON.parse(localStorage.getItem('suixu.v1.settings') || '{}').dark === true)
+        document.documentElement.dataset.theme = 'ink';
+    } catch (_) { /* 无存储权限时使用晨光主题 */ }
+  </script>
+  <script defer src="./calendar.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.2 16.2 5 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.1A9.2 9.2 0 1 1 10.8 3a7.1 7.1 0 0 0 10.1 10.1Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="m10 2-.7 2.5-1.9 1.1-2.6-.5-2 3.5 1.8 2v2.8l-1.8 2 2 3.5 2.6-.5 1.9 1.1.7 2.5h4l.7-2.5 1.9-1.1 2.6.5 2-3.5-1.8-2v-2.8l1.8-2-2-3.5-2.6.5-1.9-1.1L14 2Z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><rect x="3.2" y="5.1" width="17.6" height="16" rx="2.5"/><path d="M8 2.7v4.5m8-4.5v4.5M3.2 10h17.6M8 14h.2m3.7 0h.2m3.7 0h.2m-8 3.5h.2m3.7 0h.2"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 17C1 5 16 8 21 3c0 8-1 19-13 16M3 21c3-6 9-7 13-11"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M11.5 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5.5"/><path d="m9 15 1-4L18 3a2.1 2.1 0 0 1 3 3l-8 8-4 1Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 6v6l4 2.4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0"/></symbol>
+</svg>
+<noscript>请在浏览器中启用 JavaScript，以便使用万年历。</noscript>
+<header class="page masthead">
+  <h1><img src="./assets/seal.svg" alt="" width="40" height="40">岁序万年历</h1>
+  <nav aria-label="工具栏">
+    <button class="lookup" id="open-search" aria-label="搜索节日、节气" aria-keyshortcuts="/">
+      <svg class="icon"><use href="#i-search"/></svg><span>搜索节日、节气</span><kbd>/</kbd>
+    </button>
+    <span class="nav-divider"></span>
+    <button class="icon-btn" id="theme" aria-label="切换主题"><svg class="icon"><use href="#i-moon"/></svg></button>
+    <button class="icon-btn" id="open-settings" title="显示设置" aria-label="显示设置"><svg class="icon"><use href="#i-gear"/></svg></button>
+  </nav>
+</header>
+<main class="page">
+  <div id="status" role="status" hidden></div>
+  <div class="columns">
+    <section class="card calendar" aria-label="月历">
+      <div class="toolbar">
+        <div class="period">
+          <label class="pick"><span id="year-text"></span>年<svg class="icon"><use href="#i-down"/></svg><select id="year" aria-label="选择年份"></select></label>
+          <label class="pick"><span id="month-text"></span>月<svg class="icon"><use href="#i-down"/></svg><select id="month" aria-label="选择月份"></select></label>
+          <button class="icon-btn" id="open-date" aria-label="选择公历日期" title="选择公历日期"><svg class="icon"><use href="#i-date"/></svg></button>
+        </div>
+        <div class="switch-month">
+          <button id="prev" aria-label="上个月" title="上个月"><svg class="icon"><use href="#i-left"/></svg></button>
+          <button id="today" aria-label="回到今天"><span>回到</span>今天</button>
+          <button id="next" aria-label="下个月" title="下个月"><svg class="icon"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+      <div id="weekdays" class="weekdays"></div>
+      <div id="days" role="group" aria-label="选择日期，可用方向键逐日或逐周选择"></div>
+      <div class="legend">
+        <div class="keys">
+          <span class="holiday-key"><b class="mark off">休</b>放假</span>
+          <span class="holiday-key"><b class="mark work">班</b>调休上班</span>
+          <span><i class="note-dot"></i>便笺</span>
+        </div>
+        <label class="week-pick"><span id="week-text"></span><svg class="icon"><use href="#i-down"/></svg>
+          <select id="week-start" aria-label="每周起始日"><option value="1">周一开始</option><option value="0">周日开始</option></select>
+        </label>
+      </div>
+    </section>
+    <aside class="card detail" aria-label="当日详情">
+      <div id="hero" aria-live="polite" aria-atomic="true"></div>
+      <button id="term" title="查看全年节气" hidden></button>
+      <div id="advice" hidden></div>
+      <div id="facts" hidden></div>
+      <div id="no-data" hidden></div>
+      <button id="note">
+        <svg class="icon"><use href="#i-pen"/></svg><strong>当日便笺</strong>
+        <span id="note-preview"></span><span id="note-action"></span>
+      </button>
+    </aside>
+  </div>
+  <section class="card hours" id="hours" aria-label="十二时辰" hidden>
+    <div class="hours-top">
+      <h2><svg class="icon"><use href="#i-clock"/></svg>十二时辰</h2>
+      <span id="hour-summary"></span>
+      <button id="show-hour" class="text-btn">时辰宜忌<svg class="icon"><use href="#i-right"/></svg></button>
+    </div>
+    <div id="clock" role="group" aria-label="选择时辰"></div>
+    <div id="hour-info" hidden></div>
+  </section>
+</main>
+<footer class="page">历法数据来自 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener noreferrer">lunar-javascript</a><span>·</span>黄历宜忌仅供民俗参考</footer>
+
+<dialog id="date-dialog" aria-labelledby="date-title">
+  <form id="date-form">
+    <div class="dialog-head"><h2 id="date-title">选择公历日期</h2><button type="button" class="icon-btn close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <input id="date-input" aria-label="公历日期" type="date" min="1900-01-01" max="2100-12-31" required autofocus>
+    <p class="hint">可查询 1900 年至 2100 年的日期</p>
+    <div class="actions"><button type="button" class="plain close">取消</button><button class="primary" type="submit">跳转</button></div>
+  </form>
+</dialog>
+<dialog id="prefs-dialog" aria-labelledby="prefs-title">
+  <div class="dialog-head"><h2 id="prefs-title">显示设置</h2><button class="icon-btn close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <label class="option">墨韵深色主题<input id="set-dark" type="checkbox" role="switch"></label>
+  <label class="option">月历显示农历月日<input id="set-lunar" type="checkbox" role="switch"></label>
+  <label class="option">月历显示休班角标<input id="set-marks" type="checkbox" role="switch"></label>
+  <label class="option">每周起始日<select id="set-week"><option value="1">周一</option><option value="0">周日</option></select></label>
+  <p class="hint">偏好和便笺仅保存在当前浏览器。休班角标只显示历法库已收录的安排。</p>
+</dialog>
+<dialog id="note-dialog" aria-labelledby="note-title">
+  <form id="note-form">
+    <div class="dialog-head"><h2 id="note-title">当日便笺</h2><button type="button" class="icon-btn close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p id="note-date"></p>
+    <textarea id="note-input" aria-label="便笺内容" autofocus rows="6" maxlength="1000" placeholder="写下这一天的安排…"></textarea>
+    <div class="note-meta"><span>仅保存在此浏览器</span><span id="note-count"></span></div>
+    <div class="actions"><button type="button" class="text-btn" id="delete-note">删除</button><button type="button" class="plain close">取消</button><button type="submit" class="primary" id="save-note">保存</button></div>
+  </form>
+</dialog>
+<dialog id="more-dialog" aria-labelledby="more-title">
+  <div class="dialog-head"><h2 id="more-title">黄历详情</h2><button class="icon-btn close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div id="more-body"></div>
+</dialog>
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="dialog-head"><h2 id="search-title">节日与节气</h2><button class="icon-btn close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div class="search-line">
+    <select id="search-year" aria-label="查询年份"></select>
+    <input id="query" type="search" autocomplete="off" placeholder="输入节日、节气或纪念日" aria-label="搜索关键词" autofocus>
+  </div>
+  <div class="filters" role="group" aria-label="查询分类">
+    <button data-filter="main">常用节日</button><button data-filter="terms">二十四节气</button><button data-filter="all">全部</button>
+  </div>
+  <div id="results" aria-label="查询结果"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
